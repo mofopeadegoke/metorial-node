@@ -25,7 +25,8 @@ export let metorialAnthropic = createMcpSdk(async ({ tools }) => ({
           return {
             type: 'tool_result',
             tool_use_id: call.id,
-            content: `[ERROR] Tool with name "${call.name}" not found.`
+            content: `[ERROR] Tool with name "${call.name}" not found.`,
+            is_error: true
           } satisfies ToolResultBlockParam;
         }
 
@@ -41,7 +42,8 @@ export let metorialAnthropic = createMcpSdk(async ({ tools }) => ({
           return {
             type: 'tool_result',
             tool_use_id: call.id,
-            content: `[ERROR] Invalid JSON in tool call arguments: ${e.message}`
+            content: `[ERROR] Invalid JSON in tool call arguments: ${e.message}`,
+            is_error: true
           } satisfies ToolResultBlockParam;
         }
 
@@ -51,13 +53,16 @@ export let metorialAnthropic = createMcpSdk(async ({ tools }) => ({
           return {
             type: 'tool_result',
             tool_use_id: call.id,
-            content: JSON.stringify(result)
+            content: JSON.stringify(result),
+            // MCP reports tool-level failures in the result rather than by throwing.
+            ...(result?.isError === true && { is_error: true })
           } satisfies ToolResultBlockParam;
         } catch (e: any) {
           return {
             type: 'tool_result',
             tool_use_id: call.id,
-            content: `[ERROR] Tool call failed: ${e.message}`
+            content: `[ERROR] Tool call failed: ${e.message}`,
+            is_error: true
           } satisfies ToolResultBlockParam;
         }
       })
