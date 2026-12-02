@@ -31,10 +31,11 @@ export class Metorial {
 
   get providerDeployments() {
     let deployments = this.sdk.providerDeployments;
-    Object.assign(deployments.setupSessions, {
+    let setupSessions = Object.assign(deployments.setupSessions, {
       waitForCompletion: this.waitForSetupSession.bind(this)
     });
-    return deployments;
+    // Object.assign mutates in place, so this only tells TypeScript about waitForCompletion.
+    return deployments as typeof deployments & { setupSessions: typeof setupSessions };
   }
 
   get sessions() {
